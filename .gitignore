@@ -1,0 +1,11 @@
+# Artefatos de compilacao
+pipeline
+*.o
+*.out
+
+# Arquivos temporarios
+*.tmp
+*~
+.DS_Store
+__pycache__/
+*.pyc
