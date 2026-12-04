@@ -1,6 +1,7 @@
 #include "common.h"
 
 #include <errno.h>
+#include <limits.h>
 #include <semaphore.h>
 #include <signal.h>
 #include <stdlib.h>
@@ -214,6 +215,11 @@ static void limpar_temporarios(const char *a, const char *b, const char *c) {
 int executar_shm(const config_t *cfg) {
     size_t cap = cfg->capacidade > 0 ? cfg->capacidade : CAPACIDADE_PADRAO;
 
+    if (cap > (size_t)SEM_VALUE_MAX) {
+        fprintf(stderr, "Capacidade acima do limite de semaforo: %zu.\n", cap);
+        return 1;
+    }
+
     /* Protege contra estouro de cap * sizeof(msg_t) + cabecalho. */
     if (cap > (SIZE_MAX - sizeof(buffer_t)) / sizeof(msg_t)) {
         fprintf(stderr, "Capacidade muito grande: %zu.\n", cap);
@@ -276,6 +282,14 @@ int executar_shm(const config_t *cfg) {
             _exit(1); /* nao alcancado */
         }
         pids[i] = pid;
+    }
+
+    /* Fork falhou no meio: encerra os ja criados antes de esperar
+     * (sem par produtor/consumidor eles ficariam presos em sem_wait). */
+    if (falhou) {
+        for (int i = 0; i < 3; i++) {
+            if (pids[i] > 0) kill(pids[i], SIGKILL);
+        }
     }
 
     /* Espera todos; ao primeiro erro, encerra os demais (evita sem_wait eterno). */
