@@ -1,0 +1,7 @@
+id,servico,status,tempo_resposta_ms
+1,login,200,15
+2,pagamento,500,120
+3,consulta,200,25
+4,login,403,10
+5,pagamento,200,85
+6,consulta,500,150
