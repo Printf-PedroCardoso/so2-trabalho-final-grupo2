@@ -1,0 +1,11 @@
+Total de registros: 1000000
+Registros sem erro: 800000
+Registros com erro: 200000
+
+Status 400: 40075
+Status 403: 40216
+Status 404: 39843
+Status 500: 40147
+Status 503: 39719
+
+Tempo médio de resposta dos erros: 152.33 ms

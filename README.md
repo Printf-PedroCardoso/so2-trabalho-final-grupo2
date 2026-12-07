@@ -18,12 +18,13 @@ Pipeline de 3 processos (leitor → filtro → contador) que processa um log CSV
 | `geradores/` | `gerar_logs.py` (gerador de CSV), `referencia.py` (saída esperada, sem usar o C) e `gerar_entradas.sh` (gera tudo de uma vez) |
 | `entradas/` | Entradas dos experimentos A–F, geradas uma única vez |
 | `tests/` | Entradas dos testes de validação e saídas esperadas em `tests/esperado/` |
-| `scripts/` | `validar.sh` (testes com `diff`), `coletar_ambiente.sh` e os scripts de experimentos e gráficos |
-| `resultados/` | CSVs produzidos (`metricas.csv`, `validacao.csv`, `ambiente.txt`, ...) |
+| `scripts/` | `validar.sh` (testes com `diff`), `coletar_ambiente.sh` e os scripts de experimentos, estatísticas, gráficos e montagem do relatório |
+| `resultados/` | CSVs produzidos (`metricas.csv`, `validacao.csv`, `ambiente.txt`, `estatisticas.csv`, ...), logs e gráficos `.png` |
 | `Dockerfile` | Imagem usada em todos os testes e experimentos |
 | `relatorio/` | Partes do relatório escritas por cada integrante |
+| `relatorio.pdf` | Relatório final consolidado em PDF |
 
-Todos os comandos abaixo rodam na raiz do projeto. No Windows, use o PowerShell com o Docker Desktop ligado, troque `"$(pwd)"` por `"${PWD}"` e junte numa linha só os comandos quebrados com `\`.
+Todos os comandos abaixo rodam na raiz do projeto. No Windows, recomenda-se usar WSL2 (Ubuntu) ou PowerShell com o Docker Desktop ligado (no PowerShell, troque `"$(pwd)"` por `"${PWD}"` e junte numa linha só os comandos quebrados com `\`; no Git Bash/UCRT64, defina `export MSYS_NO_PATHCONV=1 MSYS2_ARG_CONV_EXCL="*"` antes de rodar comandos Docker).
 
 ## 1. Construir ou carregar a imagem Docker
 
@@ -98,14 +99,39 @@ O script roda `seq`, `pipe` e `shm` sobre o exemplo do enunciado, os arquivos co
 
 ## 5. Reproduzir os experimentos
 
-Responsabilidade da pessoa 5 (`scripts/` de automação, 5 repetições por configuração, experimento de containerização com `--cpus=1` e `--cpus=2`).
-
-Para registrar o ambiente usado (seção 2 do relatório), rode no host onde os experimentos forem executados:
+Antes de iniciar a bateria oficial, registre as especificações da máquina hospedeira em `resultados/ambiente.txt` (usadas na Seção 2 do relatório):
 
 ```sh
 sh scripts/coletar_ambiente.sh
 ```
 
-## 6. Gerar os gráficos
+Para executar os Experimentos A–F (5 repetições por configuração em containers configurados com --cpus=2, totalizando 85 execuções gravadas em resultados/metricas.csv e logs em resultados/logs/):
 
-Responsabilidade da pessoa 5, a partir de `resultados/`.
+./scripts/rodar_experimentos.sh
+
+Para executar o experimento de containerização (Experimento C com memória compartilhada, --capacidade 100 e --atraso-us 0, repetido 5 vezes em --cpus=1 e 5 vezes em --cpus=2, coletando HostConfig.NanoCpus via docker inspect e amostras a cada 1 s via docker stats):
+
+./scripts/rodar_containerizacao.sh
+
+Os dados dessa etapa são salvos em resultados/containerizacao/metricas_cont.csv junto aos logs de inspeção e monitoramento. Caso queira rodar toda a suíte automatizada em sequência, utilize:
+
+./scripts/rodar_tudo.sh
+
+## 6. Gerar estatísticas, gráficos e relatório final
+
+Com os CSVs preenchidos em resultados/, execute os scripts Python na seguinte ordem:
+
+python3 scripts/estatisticas.py
+python3 scripts/graficos.py
+python3 scripts/gerar_relatorio.py
+python3 scripts/montar_relatorio.py
+
+Cada etapa produz os seguintes arquivos:
+
+estatisticas.py: calcula média e desvio padrão amostral das 5 repetições, gerando resultados/estatisticas.csv (17 configurações dos Experimentos A–F) e resultados/estatisticas_containerizacao.csv (limites de 1 e 2 CPUs).
+
+graficos.py: gera os gráficos comparativos em resultados/ (tempo_A_D.png, vazao_A_D.png, E_capacidade.png, F_tempos.png e containerizacao.png).
+
+gerar_relatorio.py: consolida as tabelas e análises da Pessoa 5 em resultados/relatorio_pessoa5.pdf.
+
+montar_relatorio.py: reúne as seções de todos os integrantes (relatorio/pessoa1.md a pessoa4.md e os resultados da Pessoa 5) no arquivo final relatorio.pdf.

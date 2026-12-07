@@ -1,19 +1,33 @@
-== Coletado em: 2026-12-06 (maquina do Adriano, usada na validacao)
+== Coletado em: 2026-12-06 23:33:02 -0300
 
-== Host
-Processador: 13th Gen Intel(R) Core(TM) i9-13900HX
-Nucleos fisicos: 24 | Processadores logicos: 32
-Memoria RAM: 31,7 GiB
-SO: Microsoft Windows 11 Pro, build 26300
-WSL: 3.0.5.0, kernel 6.18.58.1-microsoft-standard-WSL2
+== Processador
+model name	: 13th Gen Intel(R) Core(TM) i5-1334U
+Processadores logicos: 12
+
+== Memoria RAM
+MemTotal:       16473976 kB
+
+== Sistema operacional e kernel
+Kernel: 3.6.10-5a1665c8.x86_64 (x86_64)
+
+== Compilador (host)
+gcc.exe (MinGW.org GCC-6.3.0-1) 6.3.0
+Flags: CFLAGS := -O2 -Wall -Wextra LDFLAGS := -pthread -lrt 
 
 == Docker
-Docker Desktop 29.10.1 (backend WSL 2), cgroup v2
-CPUs visiveis ao daemon: 32 | memoria disponivel ao daemon: 15,5 GiB
+Cliente 29.10.1, servidor 29.10.1
+CPUs do daemon: 12, memoria: 8173391872 bytes, cgroup v2
 
-== Dentro do container (imagem so2-grupo2)
+== Dentro do container (--cpus=1, imagem so2-grupo2)
 SO da imagem: Debian GNU/Linux 12 (bookworm)
-Kernel: 6.18.58.1-microsoft-standard-WSL2 (o mesmo do host WSL 2)
-gcc (Debian 12.2.0-14+deb12u1) 12.2.0, flags -O2 -Wall -Wextra, ligacao -pthread -lrt
---cpus=1 -> cpu.max = 100000 100000 | nproc = 32
---cpus=2 -> cpu.max = 200000 100000 | nproc = 32
+Kernel visto no container: 6.18.58.1-microsoft-standard-WSL2
+nproc no container: 12
+cpu.max (cgroup v2): 100000 100000
+gcc (Debian 12.2.0-14+deb12u1) 12.2.0
+
+== Dentro do container (--cpus=2, imagem so2-grupo2)
+SO da imagem: Debian GNU/Linux 12 (bookworm)
+Kernel visto no container: 6.18.58.1-microsoft-standard-WSL2
+nproc no container: 12
+cpu.max (cgroup v2): 200000 100000
+gcc (Debian 12.2.0-14+deb12u1) 12.2.0
