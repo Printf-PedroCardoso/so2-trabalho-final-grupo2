@@ -1,0 +1,15 @@
+# Scripts e fontes usados dentro do container Linux precisam de LF.
+# Sem isso, o Git no Windows (core.autocrlf=true) troca para CRLF e
+# os scripts quebram com "/bin/sh^M: bad interpreter".
+*.sh        text eol=lf
+*.py        text eol=lf
+*.awk       text eol=lf
+*.c         text eol=lf
+*.h         text eol=lf
+*.csv       text eol=lf
+*.txt       text eol=lf
+*.md        text eol=lf
+Makefile    text eol=lf
+Dockerfile  text eol=lf
+.dockerignore text eol=lf
+*.pdf       binary

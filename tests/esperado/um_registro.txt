@@ -1,0 +1,7 @@
+Total de registros: 1
+Registros sem erro: 0
+Registros com erro: 1
+
+Status 500: 1
+
+Tempo médio de resposta dos erros: 113.00 ms

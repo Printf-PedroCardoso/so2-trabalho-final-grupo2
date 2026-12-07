@@ -1,0 +1,19 @@
+== Coletado em: 2026-12-06 (maquina do Adriano, usada na validacao)
+
+== Host
+Processador: 13th Gen Intel(R) Core(TM) i9-13900HX
+Nucleos fisicos: 24 | Processadores logicos: 32
+Memoria RAM: 31,7 GiB
+SO: Microsoft Windows 11 Pro, build 26300
+WSL: 3.0.5.0, kernel 6.18.58.1-microsoft-standard-WSL2
+
+== Docker
+Docker Desktop 29.10.1 (backend WSL 2), cgroup v2
+CPUs visiveis ao daemon: 32 | memoria disponivel ao daemon: 15,5 GiB
+
+== Dentro do container (imagem so2-grupo2)
+SO da imagem: Debian GNU/Linux 12 (bookworm)
+Kernel: 6.18.58.1-microsoft-standard-WSL2 (o mesmo do host WSL 2)
+gcc (Debian 12.2.0-14+deb12u1) 12.2.0, flags -O2 -Wall -Wextra, ligacao -pthread -lrt
+--cpus=1 -> cpu.max = 100000 100000 | nproc = 32
+--cpus=2 -> cpu.max = 200000 100000 | nproc = 32
