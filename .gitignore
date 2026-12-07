@@ -9,3 +9,7 @@ pipeline
 .DS_Store
 __pycache__/
 *.pyc
+
+# Imagem Docker exportada (docker save): grande demais para o git
+*.tar
+*.tar.gz

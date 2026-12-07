@@ -1,0 +1,9 @@
+.git
+entradas/
+resultados/
+relatorio/
+*.pdf
+*.tar
+*.tar.gz
+pipeline
+src/*.o
