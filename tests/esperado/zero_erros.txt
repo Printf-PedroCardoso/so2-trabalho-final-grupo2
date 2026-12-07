@@ -1,0 +1,5 @@
+Total de registros: 1000
+Registros sem erro: 1000
+Registros com erro: 0
+
+Tempo médio de resposta dos erros: não aplicável

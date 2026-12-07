@@ -1,0 +1,8 @@
+Total de registros: 6
+Registros sem erro: 3
+Registros com erro: 3
+
+Status 403: 1
+Status 500: 2
+
+Tempo médio de resposta dos erros: 93.33 ms
