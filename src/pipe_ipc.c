@@ -1,4 +1,4 @@
-#include "common.h"
+#include "common.h" /* Autoria: Nicole Gomes C. Yssob (Pessoa 2) */
 
 #include <unistd.h>
 #include <sys/wait.h>

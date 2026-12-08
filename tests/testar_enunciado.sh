@@ -1,4 +1,5 @@
 #!/bin/sh
+# Autoria: Matheus Alves da Costa (Pessoa 3)
 # Compara (diff) a saida de seq, pipe e shm com a saida esperada do enunciado
 # (exemplo de 6 registros). Rodar em Linux, na raiz do projeto, apos `make`.
 D=$(mktemp -d)

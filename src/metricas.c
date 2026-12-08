@@ -1,4 +1,4 @@
-#include "common.h"
+#include "common.h" /* Autoria: Pedro Cardoso da Mata (Pessoa 1) */
 
 #include <errno.h>
 #include <inttypes.h>

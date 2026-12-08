@@ -1,3 +1,4 @@
+# Autoria: Adriano Faleiro Gregório (Pessoa 4)
 # Imagem usada em todos os testes e experimentos do Grupo 2.
 #
 # Construir:  docker build -t so2-grupo2 .

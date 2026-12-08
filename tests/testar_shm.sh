@@ -1,4 +1,5 @@
 #!/bin/sh
+# Autoria: Matheus Alves da Costa (Pessoa 3)
 # Roda dentro de Linux, na raiz do projeto (apos make). Compara seq/pipe/shm.
 set -e
 D=$(mktemp -d)

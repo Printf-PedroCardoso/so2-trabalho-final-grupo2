@@ -1,3 +1,4 @@
+# Autoria: Eduardo Souza Andrade (Pessoa 5)
 """Funcoes comuns da Pessoa 5: leitura dos CSVs, estatisticas (media e desvio amostral)."""
 import os
 import re

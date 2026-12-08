@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# Autoria: Eduardo Souza Andrade (Pessoa 5)
 # Experimento de Containerizacao (Grupo 2): Experimento C com memoria compartilhada,
 # --cpus=1 e --cpus=2, REPS repeticoes cada. Em cada rodada:
 #   - salva HostConfig.NanoCpus (docker inspect) ANTES de iniciar;

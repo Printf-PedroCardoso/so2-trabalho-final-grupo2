@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# Autoria: Eduardo Souza Andrade (Pessoa 5)
 """Gera resultados/estatisticas.csv (A-F) e estatisticas_containerizacao.csv (media e dp amostral)."""
 import os
 

@@ -1,4 +1,4 @@
-#ifndef COMMON_H
+#ifndef COMMON_H /* Autoria: Pedro Cardoso da Mata (Pessoa 1) */
 #define COMMON_H
 
 #define _GNU_SOURCE

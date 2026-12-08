@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# Autoria: Adriano Faleiro Gregório (Pessoa 4)
 """Gera um CSV de log de servidor web para o pipeline do Grupo 2.
 
 Formato (igual ao enunciado):

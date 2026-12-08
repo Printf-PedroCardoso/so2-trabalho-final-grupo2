@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# Autoria: Adriano Faleiro Gregório (Pessoa 4)
 """Calcula a saida esperada do pipeline para um CSV de entrada.
 
 E uma implementacao independente do codigo C, usada como oraculo nos

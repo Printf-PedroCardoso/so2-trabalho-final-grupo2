@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# Autoria: Eduardo Souza Andrade (Pessoa 5)
 # Executa os Experimentos A-F, REPS repeticoes cada, sempre dentro de Docker.
 # Falhas sao descartadas, registradas em resultados/falhas_execucao.csv e repetidas.
 set -u

@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# Autoria: Eduardo Souza Andrade (Pessoa 5)
 """Gera resultados/relatorio_pessoa5.pdf com as partes da Pessoa 5:
 Secao 4 (Resultados), questoes de containerizacao (parte da Secao 5) e Secao 6 (Conclusao).
 Todo numero vem dos CSVs; textos interpretativos automaticos estao marcados para revisao."""

@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# Autoria: Eduardo Souza Andrade (Pessoa 5)
 """Junta os PDFs das secoes de cada pessoa, na ordem dada, em relatorio.pdf.
 Uso: python3 scripts/montar_relatorio.py -o relatorio.pdf p1.pdf p2.pdf p3.pdf p4.pdf resultados/relatorio_pessoa5.pdf"""
 import argparse

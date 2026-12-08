@@ -1,3 +1,4 @@
+# Autoria: Pedro Cardoso da Mata (Pessoa 1)
 CC      := gcc
 CFLAGS  := -O2 -Wall -Wextra
 LDFLAGS := -pthread -lrt

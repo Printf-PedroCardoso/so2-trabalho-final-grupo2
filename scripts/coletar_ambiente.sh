@@ -1,4 +1,5 @@
 #!/bin/sh
+# Autoria: Adriano Faleiro Gregório (Pessoa 4)
 # Coleta as informacoes de ambiente pedidas na secao "Ambiente" do
 # enunciado e grava em resultados/ambiente.txt.
 #

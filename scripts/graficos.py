@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# Autoria: Eduardo Souza Andrade (Pessoa 5)
 """Graficos (PNG) em resultados/graficos/ a partir de metricas.csv e da containerizacao."""
 import os
 

@@ -1,4 +1,5 @@
 #!/bin/sh
+# Autoria: Adriano Faleiro Gregório (Pessoa 4)
 # Gera, uma unica vez, todas as entradas dos experimentos e dos testes.
 #
 #   entradas/exp_A.csv    1.000 registros, 20% de erros   (experimento A)

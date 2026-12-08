@@ -1,4 +1,5 @@
 #!/bin/sh
+# Autoria: Adriano Faleiro Gregório (Pessoa 4)
 # Suite de validacao do Grupo 2 (exigida pelo enunciado).
 #
 # Roda ./pipeline nas versoes seq, pipe e shm sobre cada entrada abaixo e

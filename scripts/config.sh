@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# Autoria: Eduardo Souza Andrade (Pessoa 5)
 # config.sh - configuracao comum da Pessoa 5 (scripts de automacao)
 # Tudo pode ser sobrescrito por variavel de ambiente, ex.: CPUS_PRINCIPAL=1 ./scripts/rodar_experimentos.sh
 

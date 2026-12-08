@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# Autoria: Eduardo Souza Andrade (Pessoa 5)
 # Pipeline completo da Pessoa 5: experimentos -> containerizacao -> estatisticas -> graficos -> PDF
 set -eu
 D="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
