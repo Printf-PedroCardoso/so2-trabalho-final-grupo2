@@ -1,5 +1,7 @@
 # Contribuição da Pessoa 1 — Relatório (Grupo 2: Comunicação Entre Processos)
 
+**Autoria:** Pedro Cardoso da Mata (Pessoa 1)
+
 > **Escopo entregue pela Pessoa 1:**
 > - Código base em C: `src/common.h`, `src/main.c`, `src/seq.c`, `src/metricas.c`, `Makefile`
 > - Relatório: **Seção 1 (Arquitetura — Base e Versão Sequencial + linhas de código)** e **Questões 2 e 6**
@@ -83,29 +85,29 @@ Consequentemente, uma variável global comum nunca propaga atualizações entre 
 
 ### Questão 6 — A memória compartilhada superou o pipe em todos os cenários? Como a versão sequencial se saiu em relação às duas versões paralelas?
 
-> **Nota para consolidação (Pessoa 5):** Preencher os marcadores `[INSERIR ...]` abaixo com as médias e desvios padrão finais obtidos em `resultados/metricas.csv` após a execução das 5 repetições no Docker, ajustando os trechos comparativos caso algum cenário específico apresente comportamento distinto na máquina de testes.
+> **Origem dos valores:** `resultados/estatisticas.csv`, com média ± desvio padrão amostral de 5 repetições por configuração (container Docker com `--cpus=2`, máquina descrita na Seção 2).
 
 #### Resumo comparativo dos tempos e vazões (Experimentos A–D e F)
 
 | Experimento | Carga / Parâmetros | `seq` — Tempo (s) / Vazão (reg/s) | `pipe` — Tempo (s) / Vazão (reg/s) | `shm` (C=100) — Tempo (s) / Vazão (reg/s) |
 | --- | --- | --- | --- | --- |
-| **A** | 1.000 reg, 20% erros, atraso 0 | `[INSERIR média ± dp]` | `[INSERIR média ± dp]` | `[INSERIR média ± dp]` |
-| **B** | 100.000 reg, 20% erros, atraso 0 | `[INSERIR média ± dp]` | `[INSERIR média ± dp]` | `[INSERIR média ± dp]` |
-| **C** | 1.000.000 reg, 20% erros, atraso 0 | `[INSERIR média ± dp]` | `[INSERIR média ± dp]` | `[INSERIR média ± dp]` |
-| **D** | 1.000.000 reg, 80% erros, atraso 0 | `[INSERIR média ± dp]` | `[INSERIR média ± dp]` | `[INSERIR média ± dp]` |
-| **F** | 10.000 reg, 100% erros, atraso 1.000 µs | *(não aplicável)* | `[INSERIR média ± dp]` | `[INSERIR média ± dp]` |
+| **A** | 1.000 reg, 20% erros, atraso 0 | 0,0055 ± 0,0004 s / 184.109 ± 12.769 | 0,0068 ± 0,0008 s / 148.728 ± 16.850 | 0,0086 ± 0,0019 s / 119.755 ± 20.397 |
+| **B** | 100.000 reg, 20% erros, atraso 0 | 0,188 ± 0,015 s / 535.014 ± 39.164 | 0,181 ± 0,020 s / 559.229 ± 59.150 | 0,232 ± 0,051 s / 448.239 ± 96.669 |
+| **C** | 1.000.000 reg, 20% erros, atraso 0 | 1,632 ± 0,117 s / 615.189 ± 44.699 | 1,835 ± 0,243 s / 551.652 ± 62.798 | 2,237 ± 0,192 s / 449.795 ± 40.444 |
+| **D** | 1.000.000 reg, 80% erros, atraso 0 | 1,709 ± 0,127 s / 587.706 ± 40.946 | 1,669 ± 0,049 s / 599.725 ± 17.858 | 2,172 ± 0,061 s / 460.742 ± 12.942 |
+| **F** | 10.000 reg, 100% erros, atraso 1.000 µs | *(não aplicável)* | 11,63 ± 0,08 s / 859,8 ± 5,7 | 11,70 ± 0,15 s / 855,1 ± 11,0 |
 
 #### Análise: Memória Compartilhada (`shm`) vs. Pipe (`pipe`)
 
-A memória compartilhada **não necessariamente supera o pipe em todos os cenários**, e a razão depende de qual componente domina o tempo total de execução:
+**Não.** Nos dados medidos, a memória compartilhada não superou o pipe em nenhum cenário: ficou atrás em A–D e empatou no F. A razão depende de qual componente domina o tempo total de execução:
 
-1. **Cenários de baixa carga (Experimento A — 1.000 registros):** o volume total transferido é muito pequeno (apenas 1.000 mensagens de 48 bytes de P1→P2, ~48 KiB, cabendo integralmente no buffer padrão de 64 KiB do pipe). O tempo total fica dominado pelo custo fixo de inicialização (`fork()`, criação/mapeamento da memória compartilhada, `sem_init()` e `waitpid()`), de modo que `pipe` e `shm` apresentam tempos muito próximos (`[INSERIR comparação A]`).
-2. **Cenários de alto volume sem atraso (Experimentos B, C e D — 100.000 e 1.000.000 registros):** com `pipe`, cada mensagem de `sizeof(msg_t) = 48` bytes exige chamadas de sistema `write()` e `read()`, provocando transições usuário↔kernel e duas cópias de dados por salto (espaço de usuário → buffer do kernel → espaço de usuário). Na `shm`, a cópia ocorre diretamente em espaço de usuário sobre o buffer circular mapeado, sem passar pelo kernel para mover dados; porém, o custo de sincronização por mensagem (`sem_wait()`/`sem_post()` em cada inserção/remoção) também impacta o tempo quando há contenção ou granularidade unitária. Além disso, no **Experimento D (80% de erros)**, o canal P2→P3 trafega quatro vezes mais mensagens do que no Experimento C (20% de erros), ampliando a diferença entre os custos de comunicação dos dois mecanismos (`[INSERIR valores C e D]`).
-3. **Cenário com consumidor lento (Experimento F — 10.000 registros, 100% erros, `--atraso-us 1000`):** P3 executa `usleep(1000)` para cada um dos 10.000 registros recebidos (`src/seq.c`, linhas 158–160), o que impõe um piso teórico mínimo de **10 segundos** exclusivamente em espera no estágio final. Como o tempo de transporte via pipe ou memória compartilhada é ordens de grandeza menor que 10 s, ambos os mecanismos ficam limitados pela taxa de consumo de P3 (bloqueando P1 e P2 quando os buffers enchem), resultando em tempos totais praticamente idênticos (`[INSERIR valores F]`) — demonstrando que a troca do canal de IPC não acelera um pipeline limitado por gargalo de processamento/atraso no estágio consumidor.
+1. **Cenários de baixa carga (Experimento A — 1.000 registros):** o volume total transferido é muito pequeno (apenas 1.000 mensagens de 48 bytes de P1→P2, ~48 KiB, cabendo integralmente no buffer padrão de 64 KiB do pipe). O tempo total fica dominado pelo custo fixo de inicialização (`fork()`, criação/mapeamento da memória compartilhada, `sem_init()` e `waitpid()`), de modo que `pipe` e `shm` apresentam tempos muito próximos (0,0068 ± 0,0008 s no pipe contra 0,0086 ± 0,0019 s na shm; a diferença, de 1,8 ms, é da ordem do desvio padrão da shm).
+2. **Cenários de alto volume sem atraso (Experimentos B, C e D — 100.000 e 1.000.000 registros):** com `pipe`, cada mensagem de `sizeof(msg_t) = 48` bytes exige chamadas de sistema `write()` e `read()`, provocando transições usuário↔kernel e duas cópias de dados por salto (espaço de usuário → buffer do kernel → espaço de usuário). Na `shm`, a cópia ocorre diretamente em espaço de usuário sobre o buffer circular mapeado, sem passar pelo kernel para mover dados; porém, o custo de sincronização por mensagem (`sem_wait()`/`sem_post()` em cada inserção/remoção) também impacta o tempo quando há contenção ou granularidade unitária. Além disso, no **Experimento D (80% de erros)**, o canal P2→P3 trafega quatro vezes mais mensagens do que no Experimento C (20% de erros), ampliando a diferença entre os custos de comunicação dos dois mecanismos. Nas medições, o pipe venceu nos três cenários: B 0,181 s contra 0,232 s, C 1,835 s contra 2,237 s e D 1,669 s contra 2,172 s (pipe contra shm). A vantagem do pipe cresceu de 0,40 s (C) para 0,50 s (D). O custo de sincronização da shm pesou mais que a economia de syscalls: com C=100, P1 passou 0,81 s bloqueado na escrita no Experimento C, contra 0,38 s no pipe, cujo buffer de 64 KiB comporta cerca de 1.365 mensagens.
+3. **Cenário com consumidor lento (Experimento F — 10.000 registros, 100% erros, `--atraso-us 1000`):** P3 executa `usleep(1000)` para cada um dos 10.000 registros recebidos (`src/seq.c`, linhas 158–160), o que impõe um piso teórico mínimo de **10 segundos** exclusivamente em espera no estágio final. Como o tempo de transporte via pipe ou memória compartilhada é ordens de grandeza menor que 10 s, ambos os mecanismos ficam limitados pela taxa de consumo de P3 (bloqueando P1 e P2 quando os buffers enchem), resultando em tempos totais praticamente idênticos (11,63 ± 0,08 s no pipe e 11,70 ± 0,15 s na shm) — demonstrando que a troca do canal de IPC não acelera um pipeline limitado por gargalo de processamento/atraso no estágio consumidor.
 
 #### Análise: Versão Sequencial (`seq`) vs. Versões Paralelas (`pipe` e `shm`)
 
-A versão sequencial (`src/seq.c`, linhas 195–247) apresenta um desempenho fortemente competitivo — e frequentemente **superior** ao das versões paralelas nos experimentos sem atraso (A, B, C e D) (`[CONFIRMAR COM VALORES MEDIDOS A–D]`). Isso ocorre por três razões técnicas diretamente observáveis no código-fonte:
+A versão sequencial (`src/seq.c`, linhas 195–247) apresenta um desempenho fortemente competitivo nos experimentos sem atraso (A, B, C e D). Ela foi a mais rápida em A (0,0055 s) e C (1,632 s), sempre mais rápida que a shm, e ficou empatada com o pipe em B (0,188 contra 0,181 s) e D (1,709 contra 1,669 s), diferenças menores que um desvio padrão. Isso ocorre por três razões técnicas diretamente observáveis no código-fonte:
 
 1. **Custo computacional muito baixo por registro:** as etapas P1 (`p1_ler_proximo_registro`, `src/seq.c`, linhas 55–121), P2 (`p2_eh_erro`, linhas 134–136) e P3 (`p3_processar_registro`, linhas 150–161) realizam operações extremamente leves em memória (parsing de linha curta com buffer de 64 KiB, uma comparação `status >= 400` e incrementos de inteiros).
 2. **Ausência de overhead de processos e IPC:** a versão sequencial não paga o custo de criar três processos (`fork()`/`waitpid()`), gravar/ler arquivos temporários de métricas dos filhos, executar syscalls `read()`/`write()` ou operações de semáforos `sem_wait()`/`sem_post()` para cada uma das 1.000.000 de mensagens, nem sofre invalidação de cache entre núcleos ao transferir `msg_t` entre processos diferentes.

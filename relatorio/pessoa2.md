@@ -1,5 +1,7 @@
 # Parte da Pessoa 2 - Relatório (Grupo 2)
 
+**Autoria:** Nicole Gomes C. Yssob (Pessoa 2)
+
 Arquivos feitos: `src/pipe_ipc.c`  
 Partes do relatório: Seção 1 (diagrama e linhas da versão com pipes) e Questões 1 (pipes), 5 (pipes) e 7.
 
@@ -59,7 +61,9 @@ No experimento F entram 10.000 registros com 100% de erro e um atraso de 1.000 �
 
 Como o buffer padrão de um pipe no Linux tem 64 KB (pouco mais de 1.300 mensagens de 48 bytes) e P1 lê o arquivo muito mais rápido do que P3 consome, o pipe `p23` enche logo no começo. Quando isso acontece, o kernel bloqueia P2 no `write()` (`src/pipe_ipc.c`, linha 14) esperando P3 liberar espaço. Travado na escrita, P2 para de ler de `p12`, que também enche e bloqueia P1 no `write()`.
 
-Com esse bloqueio em cadeia, tanto P1 quanto P2 passam quase toda a execução parados na escrita, o que aparece nos valores altos de `escrita_p1_s` (`[inserir média ± dp]`) e `escrita_p2_s` (`[inserir média ± dp]`) em `resultados/metricas.csv`, bem próximos de `tempo_total_s` (`[inserir média ± dp]`). Já `leitura_p2_s` (`[inserir média ± dp]`) fica bem baixa, porque sempre que P2 volta a ler de `p12` já existem mensagens esperando no buffer. `[Completar a comparação com a versão shm depois de rodar o experimento F no Docker.]`
+Com esse bloqueio em cadeia, tanto P1 quanto P2 passam quase toda a execução parados na escrita, o que aparece nos valores altos de `escrita_p1_s` (8,53 ± 0,09 s) e `escrita_p2_s` (10,06 ± 0,06 s) em `resultados/metricas.csv` (5 repetições), que respondem por 73% e 87% do `tempo_total_s` (11,63 ± 0,08 s). Já `leitura_p2_s` (0,016 ± 0,001 s) fica bem baixa, porque sempre que P2 volta a ler de `p12` já existem mensagens esperando no buffer.
+
+Na versão shm (C=100), o tempo total é praticamente o mesmo (11,70 ± 0,15 s), já que o limite é o `usleep` de P3 e não o canal. A diferença está na folga: com 100 slots por buffer, contra cerca de 1.365 mensagens no pipe de 64 KB, P1 e P2 bloqueiam mais cedo e passam ainda mais tempo esperando para escrever (`escrita_p1_s` 11,40 s e `escrita_p2_s` 11,22 s, 97% e 96% do total).
 
 ### Questão 7
 

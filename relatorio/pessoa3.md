@@ -1,10 +1,12 @@
 # Contribuição da Pessoa 3 — Relatório (Grupo 2: Comunicação Entre Processos)
 
+**Autoria:** Matheus Alves da Costa (Pessoa 3)
+
 > **Escopo entregue pela Pessoa 3:**
 > - Código: `src/shm_ipc.c` (versão `--versao shm`, `executar_shm()`)
 > - Relatório: **Seção 1 (Arquitetura da versão shm + linhas de código)** e **Questões 1 (parte shm), 3, 4 e 5 (parte shm)**
 
-> **Origem dos valores medidos:** `resultados/metricas.csv`, gerado em um container Debian (bookworm, gcc, 16 CPUs visíveis) com `./pipeline` compilado por `make`. Experimento E: **3 repetições** por capacidade (o enunciado pede 5). Experimento F: **1 repetição** por versão. Os valores servem de referência; a Pessoa 5 deve refazer as 5 repetições no ambiente oficial e atualizar as médias (veja "Pendências" no fim).
+> **Origem dos valores medidos:** bateria oficial do grupo (`resultados/metricas.csv`, resumida em `resultados/estatisticas.csv`), com 5 repetições por configuração em container Docker com `--cpus=2`, na máquina descrita na Seção 2. Os valores são média ± desvio padrão amostral.
 
 ---
 
@@ -109,41 +111,40 @@ Não executei uma versão sem semáforos, então essas consequências são anál
 
 ### Questão 4 — Impacto do tamanho do buffer (Experimento E)
 
-**Experimento E:** 1.000.000 de registros, 20% de erros, `--versao shm`, atraso 0, capacidades 10, 100 e 1.000. Fonte: `resultados/metricas.csv`, linhas `E,shm,...` (3 repetições). Médias aritméticas:
+**Experimento E:** 1.000.000 de registros, 20% de erros, `--versao shm`, atraso 0, capacidades 10, 100 e 1.000. Fonte: `resultados/estatisticas.csv`, linhas `E,shm,...` (5 repetições). Tempo total em média ± desvio padrão; demais colunas em média:
 
 | Capacidade C | Tempo total (s) | Vazão (reg/s) | `escrita_p1_s` | `escrita_p2_s` | `leitura_p2_s` | `leitura_p3_s` |
 | --- | --- | --- | --- | --- | --- | --- |
-| 10 | 5,80 (5,28–6,13) | 173.244 | 5,59 | 2,28 | 3,47 | 5,78 |
-| 100 | 1,98 (1,75–2,21) | 510.749 | 1,83 | 0,91 | 1,02 | 1,97 |
-| 1.000 | 1,31 (1,19–1,42) | 766.406 | 1,17 | 0,62 | 0,65 | 1,30 |
+| 10 | 7,93 ± 0,63 | 126.637 | 6,10 | 1,23 | 6,65 | 7,92 |
+| 100 | 2,19 ± 0,14 | 457.869 | 0,81 | 0,28 | 1,88 | 2,18 |
+| 1.000 | 1,52 ± 0,06 | 656.748 | 0,19 | 0,35 | 1,14 | 1,52 |
 
 **Análise:**
 
-1. **Aumentar C reduziu todos os tempos.** De C=10 para C=1000, o tempo total caiu de ~5,8 s para ~1,3 s (queda de ~4,4×) e a vazão subiu de ~173 mil para ~766 mil reg/s. O maior ganho está entre 10 e 100 (~2,9×). De 100 para 1000 o ganho é menor (~1,5×), com retorno decrescente.
-2. **Onde o tempo foi gasto.** Em C=10, os três processos passam quase todo o tempo dentro de `buffer_inserir`/`buffer_remover` (código nas linhas 40–72), que inclui a espera nos semáforos: P1 gasta `escrita_p1_s` = 5,59 s (~96% dos 5,80 s), P2 gasta `leitura_p2_s` + `escrita_p2_s` = 3,47 + 2,28 = 5,75 s (~99%) e P3 gasta `leitura_p3_s` = 5,78 s (~99%). Nenhuma etapa fica ocupada processando; todas estão bloqueadas quase o tempo todo. Portanto, **nenhuma etapa é o gargalo de processamento**: o custo dominante é a própria sincronização, isto é, o ciclo de bloqueio e acordada entre processos. Esse custo encolhe quando C cresce: a espera somada de P2 cai de 5,75 s (C=10) para 1,93 s (C=100) e 1,27 s (C=1000).
+1. **Aumentar C reduziu todos os tempos.** De C=10 para C=1000, o tempo total caiu de 7,93 s para 1,52 s (queda de ~5,2×) e a vazão subiu de ~127 mil para ~657 mil reg/s. O maior ganho está entre 10 e 100 (~3,6×). De 100 para 1000 o ganho é menor (~1,4×), com retorno decrescente.
+2. **Onde o tempo foi gasto.** Em C=10, os três processos passam quase todo o tempo dentro de `buffer_inserir`/`buffer_remover` (código nas linhas 40–72), que inclui a espera nos semáforos: P1 gasta `escrita_p1_s` = 6,10 s (~77% dos 7,93 s; o resto é leitura e parsing do arquivo), P2 gasta `leitura_p2_s` + `escrita_p2_s` = 6,65 + 1,23 = 7,89 s (~99%) e P3 gasta `leitura_p3_s` = 7,92 s (~100%). P2 e P3 ficam praticamente o tempo todo esperando, e P1 passa a maior parte dele bloqueado. Portanto, **nenhuma etapa é o gargalo de processamento**: o custo dominante é a própria sincronização, isto é, o ciclo de bloqueio e acordada entre processos. Esse custo encolhe quando C cresce: a espera somada de P2 cai de 7,89 s (C=10) para 2,16 s (C=100) e 1,49 s (C=1000).
 3. **Por que buffer pequeno piora (hipótese coerente com os dados):** com C=10, o produtor enche o buffer após 10 mensagens e dorme em `futex`, e o consumidor o acorda a cada poucas mensagens. Isso gera muitas trocas de contexto e acordadas por mensagem. Com C=1000, cada bloqueio é amortizado sobre centenas de mensagens, e a maioria das operações fica no caminho rápido (sem syscall). **Não medi** trocas de contexto nem syscalls; a explicação é coerente com os tempos de espera acima, mas não foi confirmada com `strace`/`perf`.
-4. A dispersão entre repetições é alta para C=100 e C=1000 (por exemplo, C=100 variou de 1,75 s a 2,21 s), porque o escalonamento dos três processos varia entre execuções. Por isso, as médias finais devem usar as 5 repetições.
+4. O desvio padrão fica entre 4% e 8% da média (0,63 s em C=10, 0,14 s em C=100 e 0,06 s em C=1000), porque o escalonamento dos três processos varia entre execuções. As diferenças entre capacidades são muito maiores que esses desvios, então a conclusão não depende da variação entre repetições.
 
 ### Questão 5 (parte shm) — Experimento F: onde P1 e P2 passaram o tempo
 
-**Experimento F:** 10.000 registros, 100% de erros, `--atraso-us 1000`, `--capacidade 100` (padrão para shm). Fonte: `resultados/metricas.csv`, linhas `F,...` (1 repetição por versão).
+**Experimento F:** 10.000 registros, 100% de erros, `--atraso-us 1000`, `--capacidade 100` (padrão para shm). Fonte: `resultados/estatisticas.csv`, linhas `F,...` (5 repetições por versão). Tempo total em média ± desvio padrão; demais colunas em média:
 
 | Versão | Tempo total (s) | `escrita_p1_s` | `escrita_p2_s` | `leitura_p2_s` | `leitura_p3_s` |
 | --- | --- | --- | --- | --- | --- |
-| `shm` (C=100) | 11,41 | 11,17 | 11,04 | 0,26 | 0,27 |
-| `pipe` | 11,49 | 8,41 | 9,95 | 0,004 | 0,026 |
+| `shm` (C=100) | 11,70 ± 0,15 | 11,40 | 11,22 | 0,35 | 0,34 |
+| `pipe` | 11,63 ± 0,08 | 8,53 | 10,06 | 0,016 | 0,057 |
 
-**Resposta (shm):** P3 executa `usleep(1000)` por registro (`src/seq.c`, `p3_processar_registro`, chamada em `src/shm_ipc.c:193`), então só consome ~1 mensagem por ms, e o tempo total de ~11,4 s é dominado por esse piso de 10 s. O efeito se propaga para trás:
+**Resposta (shm):** P3 executa `usleep(1000)` por registro (`src/seq.c`, `p3_processar_registro`, chamada em `src/shm_ipc.c:193`), então só consome ~1 mensagem por ms, e o tempo total de ~11,7 s é dominado por esse piso de 10 s. O efeito se propaga para trás:
 
-1. O buffer 2 (P2→P3) enche, e **P2 passa ~11,04 s (97% do total) bloqueado em `sem_wait(&b2->vagas)`** dentro de `buffer_inserir` (`escrita_p2_s`).
-2. Com P2 parado, o buffer 1 (P1→P2) também enche, e **P1 passa ~11,17 s (98% do total) bloqueado em `sem_wait(&b1->vagas)`** (`escrita_p1_s`).
-3. P3, ao contrário, quase não espera: `leitura_p3_s` = 0,27 s, porque sempre há item pronto no buffer 2. P2 espera pouco por itens (`leitura_p2_s` = 0,26 s).
+1. O buffer 2 (P2→P3) enche, e **P2 passa ~11,22 s (96% do total) bloqueado em `sem_wait(&b2->vagas)`** dentro de `buffer_inserir` (`escrita_p2_s`).
+2. Com P2 parado, o buffer 1 (P1→P2) também enche, e **P1 passa ~11,40 s (97% do total) bloqueado em `sem_wait(&b1->vagas)`** (`escrita_p1_s`).
+3. P3, ao contrário, quase não espera: `leitura_p3_s` = 0,34 s, porque sempre há item pronto no buffer 2. P2 espera pouco por itens (`leitura_p2_s` = 0,35 s).
 
-**Comparação com o pipe:** a estrutura é a mesma. P1 e P2 passam a maior parte do tempo bloqueados, no pipe em `write()` (pipe cheio) e na shm em `sem_wait(vagas)`. O tempo total é praticamente igual (11,49 s no pipe contra 11,41 s na shm), porque o gargalo é o `usleep` de P3 e não o canal. A diferença está em **quanto cada canal absorve de folga**: o pipe tem 64 KiB por canal (~1.365 mensagens de 48 bytes) contra 100 slots da shm com C=100. O pipe deixa P1 e P2 avançarem mais antes de bloquear (`escrita_p1_s` 8,41 s e `escrita_p2_s` 9,95 s, contra 11,17 s e 11,04 s). A diferença de ~1,1 s em P2 e ~2,8 s em P1 é compatível com ~1.265 mensagens a mais de folga em um canal (P2) e em dois canais (P1) a ~1 ms por mensagem. Essa é uma estimativa feita a partir dos números, não medida diretamente. Como o tempo total fica limitado pelo consumidor, trocar pipe por shm ou aumentar C **não reduz o tempo total** no Experimento F; só muda em qual chamada P1 e P2 esperam.
+**Comparação com o pipe:** a estrutura é a mesma. P1 e P2 passam a maior parte do tempo bloqueados, no pipe em `write()` (pipe cheio) e na shm em `sem_wait(vagas)`. O tempo total é praticamente igual (11,63 ± 0,08 s no pipe contra 11,70 ± 0,15 s na shm), porque o gargalo é o `usleep` de P3 e não o canal. A diferença está em **quanto cada canal absorve de folga**: o pipe tem 64 KiB por canal (~1.365 mensagens de 48 bytes) contra 100 slots da shm com C=100. O pipe deixa P1 e P2 avançarem mais antes de bloquear (`escrita_p1_s` 8,53 s e `escrita_p2_s` 10,06 s, contra 11,40 s e 11,22 s). A diferença de ~1,2 s em P2 e ~2,9 s em P1 é compatível com ~1.265 mensagens a mais de folga em um canal (P2) e em dois canais (P1) a ~1 ms por mensagem. Essa é uma estimativa feita a partir dos números, não medida diretamente. Como o tempo total fica limitado pelo consumidor, trocar pipe por shm ou aumentar C **não reduz o tempo total** no Experimento F; só muda em qual chamada P1 e P2 esperam.
 
 ---
 
-## Pendências
+## Limitações
 
-- **Pendente — médias finais de E e F:** os números acima vêm de 3 repetições (E) e 1 repetição (F) em container Debian com 16 CPUs visíveis. O enunciado pede 5 repetições no ambiente oficial. A Pessoa 5 deve refazer e atualizar as tabelas.
-- **Pendente — contagem de syscalls / trocas de contexto:** as afirmações sobre `futex` e trocas de contexto (Questões 1 e 4) são análise do código e da glibc, não medição (`strace`/`perf` não foram usados). A pessoa que for confirmar pode rodar `strace -c -f ./pipeline ... --versao shm` e `--versao pipe`.
+- **Syscalls e trocas de contexto não foram medidas:** as afirmações sobre `futex` e trocas de contexto (Questões 1 e 4) são análise do código e da glibc, não medição (`strace`/`perf` não foram usados). Para confirmar, basta rodar `strace -c -f ./pipeline ... --versao shm` e `--versao pipe`.
