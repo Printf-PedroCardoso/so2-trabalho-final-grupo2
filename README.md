@@ -4,11 +4,13 @@ Pipeline de 3 processos (leitor → filtro → contador) que processa um log CSV
 
 ## Integrantes
 
-- Matheus Alves da Costa
-- Eduardo de Souza Andrade
-- Pedro Cardoso da Mata
-- Adriano Faleiro Gregorio
-- Nicole Gomes Yssob
+| Pessoa | Integrante | Responsabilidade |
+| --- | --- | --- |
+| 1 | Pedro Cardoso da Mata | Base em C, versão sequencial e métricas |
+| 2 | Nicole Gomes C. Yssob | Versão com pipes |
+| 3 | Matheus Alves da Costa | Versão com memória compartilhada |
+| 4 | Adriano Faleiro Gregório | Geradores, validação e Docker |
+| 5 | Eduardo Souza Andrade | Experimentos, estatísticas, gráficos e relatório final |
 
 ## Estrutura
 
@@ -124,14 +126,14 @@ Com os CSVs preenchidos em resultados/, execute os scripts Python na seguinte or
 python3 scripts/estatisticas.py
 python3 scripts/graficos.py
 python3 scripts/gerar_relatorio.py
-python3 scripts/montar_relatorio.py
+python3 scripts/montar_relatorio.py -o relatorio.pdf p1.pdf p2.pdf p3.pdf p4.pdf resultados/relatorio_pessoa5.pdf
 
 Cada etapa produz os seguintes arquivos:
 
 estatisticas.py: calcula média e desvio padrão amostral das 5 repetições, gerando resultados/estatisticas.csv (17 configurações dos Experimentos A–F) e resultados/estatisticas_containerizacao.csv (limites de 1 e 2 CPUs).
 
-graficos.py: gera os gráficos comparativos em resultados/ (tempo_A_D.png, vazao_A_D.png, E_capacidade.png, F_tempos.png e containerizacao.png).
+graficos.py: gera os gráficos comparativos em resultados/graficos/ (tempo_A_D.png, vazao_A_D.png, E_capacidade.png, F_tempos.png e containerizacao.png).
 
 gerar_relatorio.py: consolida as tabelas e análises da Pessoa 5 em resultados/relatorio_pessoa5.pdf.
 
-montar_relatorio.py: reúne as seções de todos os integrantes (relatorio/pessoa1.md a pessoa4.md e os resultados da Pessoa 5) no arquivo final relatorio.pdf.
+montar_relatorio.py: junta, na ordem dada, os PDFs das seções de cada integrante (os `.md` de `relatorio/` exportados para PDF e `resultados/relatorio_pessoa5.pdf`) no arquivo final relatorio.pdf.

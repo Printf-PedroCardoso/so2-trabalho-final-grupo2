@@ -1,5 +1,7 @@
 # Contribuição da Pessoa 4: Relatório (Grupo 2: Comunicação Entre Processos)
 
+**Autoria:** Adriano Faleiro Gregório (Pessoa 4)
+
 > **Escopo entregue pela Pessoa 4:**
 > - Geradores: `geradores/gerar_logs.py`, `geradores/referencia.py`, `geradores/gerar_entradas.sh`
 > - Entradas: `entradas/exp_A.csv` a `exp_F.csv`; testes em `tests/` e saídas esperadas em `tests/esperado/`
@@ -13,21 +15,25 @@
 
 ### 2.1 Máquina e software
 
-Valores de `resultados/ambiente.txt`, coletados na máquina onde a validação rodou. Se os experimentos oficiais da Pessoa 5 rodarem em outra máquina, esta tabela precisa ser refeita lá com `sh scripts/coletar_ambiente.sh`.
+Os experimentos oficiais (A a F e containerização) rodaram na máquina da Pessoa 5. Os valores abaixo vêm de `resultados/ambiente.txt`, coletado nela com `sh scripts/coletar_ambiente.sh` em 06/12/2026.
 
 | Item | Valor |
 | --- | --- |
-| Processador | Intel Core i9-13900HX (13ª geração) |
-| Núcleos físicos / processadores lógicos | 24 / 32 |
-| Memória RAM | 31,7 GiB (15,5 GiB disponíveis para o Docker no WSL 2) |
-| Sistema operacional do host | Windows 11 Pro, build 26300 |
-| Kernel (host WSL 2 e container) | 6.18.58.1-microsoft-standard-WSL2 |
-| Docker | Docker Desktop 29.10.1, backend WSL 2, cgroup v2 |
+| Processador | Intel Core i5-1334U (13ª geração) |
+| Núcleos físicos / processadores lógicos | 10 (2 de desempenho e 8 de eficiência, pela especificação da Intel) / 12 |
+| Memória RAM | 15,7 GiB (7,6 GiB disponíveis para o Docker no WSL 2) |
+| Sistema operacional do host | Windows, com Docker Desktop no backend WSL 2 |
+| Kernel (VM do WSL 2 e container) | 6.18.58.1-microsoft-standard-WSL2 |
+| Docker | 29.10.1 (cliente e servidor), cgroup v2 |
 | Imagem base do container | `debian:bookworm-slim` (Debian 12) |
-| Compilador | gcc (Debian 12.2.0-14+deb12u1) 12.2.0 |
+| Compilador | gcc (Debian 12.2.0-14+deb12u1) 12.2.0, dentro da imagem |
 | Flags de compilação | `gcc -O2 -Wall -Wextra`, ligação com `-pthread -lrt` (`Makefile`); compila sem nenhum aviso |
 
-O container não tem kernel próprio: `uname -r` dentro dele mostra o mesmo kernel da VM do WSL 2. O limite `--cpus` também não muda o número de CPUs visíveis (`nproc` continua 32). Ele vira uma cota no cgroup v2: com `--cpus=1`, `/sys/fs/cgroup/cpu.max` vale `100000 100000` (100 ms de CPU a cada 100 ms); com `--cpus=2`, vale `200000 100000`.
+O `ambiente.txt` também lista o kernel `3.6.10` e o `gcc.exe` 6.3.0 (MinGW). Esses valores são do Git Bash do Windows, onde o script de coleta rodou, e não entram nos experimentos: o programa é compilado e executado só dentro do container.
+
+O container não tem kernel próprio: `uname -r` dentro dele mostra o mesmo kernel da VM do WSL 2. O limite `--cpus` também não muda o número de CPUs visíveis (`nproc` continua 12). Ele vira uma cota no cgroup v2: com `--cpus=1`, `/sys/fs/cgroup/cpu.max` vale `100000 100000` (100 ms de CPU a cada 100 ms); com `--cpus=2`, vale `200000 100000`.
+
+A validação da Seção 3 rodou em outra máquina (Intel Core i9-13900HX, 32 processadores lógicos, mesmo Docker 29.10.1 e mesma imagem). Isso não afeta o resultado, porque a validação compara saídas de texto e não mede tempo.
 
 ### 2.2 Limites dos containers
 
@@ -36,8 +42,10 @@ Todos os testes e experimentos rodam na imagem `so2-grupo2`, construída pelo `D
 | Execução | Limite de CPU | Limite de memória |
 | --- | --- | --- |
 | Validação (`scripts/validar.sh`) | sem limite | sem limite |
-| Experimentos A a F | definido pela Pessoa 5 no script de automação | sem limite |
-| Containerização (experimento C, `shm`) | `--cpus=1` e `--cpus=2`, 5 repetições cada | sem limite |
+| Experimentos A a F (`scripts/rodar_experimentos.sh`) | `--cpus=2` em todas as 85 execuções (5 repetições × 17 configurações) | sem limite |
+| Containerização (experimento C, `shm`, `scripts/rodar_containerizacao.sh`) | `--cpus=1` e `--cpus=2`, 5 repetições cada | sem limite |
+
+O enunciado não fixa o limite de CPU dos experimentos A a F do Grupo 2. O valor `--cpus=2` é o padrão de `CPUS_PRINCIPAL` em `scripts/config.sh`.
 
 `entradas/` e `resultados/` não fazem parte da imagem. Eles entram como volume (`-v`) em cada `docker run`, com `entradas/` montada como somente leitura. Assim os CSVs de métricas ficam no host e nenhuma execução consegue alterar as entradas.
 
